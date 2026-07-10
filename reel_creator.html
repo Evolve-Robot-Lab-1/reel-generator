@@ -1,0 +1,1563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insta Reel Creator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f19;
+      --panel: #151b2b;
+      --border: #2a3348;
+      --accent: #e1306c;
+      --accent2: #833ab4;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(135deg, #0b0f19 0%, #1a1030 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      background: linear-gradient(90deg, #f58529, #dd2a7b, #8134af);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr 300px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+
+    input[type="file"],
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      background: #0f1422;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] { width: 100%; }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: white;
+      background: #374151;
+    }
+
+    button.primary {
+      background: linear-gradient(90deg, #f58529, #dd2a7b);
+      font-weight: 600;
+    }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px;
+      background: #000;
+      border-radius: 14px;
+      min-height: 640px;
+    }
+
+    #previewCanvas {
+      width: min(100%, 360px);
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 0 0 2px #222, 0 12px 40px rgba(0,0,0,0.5);
+      background: #000;
+    }
+
+    .timeline {
+      margin-top: 12px;
+      padding: 10px;
+      background: #0f1422;
+      border-radius: 10px;
+    }
+
+    .time-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .caption-item {
+      background: #0f1422;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+
+    .caption-item.active { border-color: var(--accent); }
+
+    .insight-card {
+      background: #0f1422;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .insight-card strong { color: #f9a8d4; }
+
+    .tip {
+      border-left: 3px solid var(--accent2);
+      padding-left: 8px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.2rem;
+    }
+
+    .progress {
+      height: 6px;
+      background: #1f2937;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f58529, #dd2a7b);
+      transition: width 0.2s;
+    }
+
+    .publish-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    .link-box {
+      background: #0f1422;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .link-box small {
+      color: var(--muted);
+      display: block;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    .server-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .server-badge.ok { background: #14532d; color: #86efac; }
+    .server-badge.bad { background: #7f1d1d; color: #fca5a5; }
+
+    .ig-card {
+      background: #0f1422;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .ig-connected {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .ig-connected img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
+
+    .reel-insight-item {
+      background: #0f1422;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .reel-insight-item:hover { border-color: var(--accent); }
+
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .preview-wrap { min-height: 480px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Insta Reel Creator</h1>
+      <span id="formatBadge" style="font-size:0.85rem;color:var(--muted)">9:16 · 1080×1920</span>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT: EDIT -->
+      <div class="panel">
+        <h2>Edit</h2>
+
+        <label>Source video</label>
+        <input type="file" id="videoInput" accept="video/*" />
+
+        <div class="link-box" style="margin-top:8px">
+          <label>Project clips</label>
+          <button id="loadDualCamClipBtn" style="width:100%">Load dual-camera clip (~50s)</button>
+          <button id="loadProjectWorkflowBtn" class="primary" style="width:100%;margin-top:8px">Load clip + reference &amp; analyze</button>
+          <small>Your recording: 1280×480 side-by-side with audio.</small>
+        </div>
+
+        <div class="btn-row" id="dualCamFocusRow" style="display:none;margin-top:8px">
+          <button type="button" id="focusLeftBtn">Left cam</button>
+          <button type="button" id="focusCenterBtn">Center</button>
+          <button type="button" id="focusRightBtn">Right cam</button>
+        </div>
+
+        <div class="link-box">
+          <label>Or paste YouTube / Instagram link</label>
+          <input type="url" id="sourceUrlInput" placeholder="https://youtube.com/watch?v=... or https://instagram.com/reel/..." />
+          <button id="fetchSourceBtn" style="width:100%;margin-top:8px">Import source from link</button>
+        </div>
+
+        <label>Reference reel (for insights)</label>
+        <input type="file" id="referenceInput" accept="video/*" />
+
+        <div class="link-box">
+          <label>Or paste reference reel link</label>
+          <input type="url" id="referenceUrlInput" placeholder="https://instagram.com/reel/..." />
+          <button id="fetchReferenceBtn" style="width:100%;margin-top:8px">Import reference from link</button>
+          <small>Uses local fetch server (yt-dlp). Only use content you have rights to.</small>
+          <span id="serverBadge" class="server-badge bad">Checking server...</span>
+        </div>
+
+        <div class="timeline">
+          <label>Trim start: <span id="trimStartLabel">0.0s</span></label>
+          <input type="range" id="trimStart" min="0" max="60" step="0.1" value="0" disabled />
+
+          <label>Trim end: <span id="trimEndLabel">0.0s</span></label>
+          <input type="range" id="trimEnd" min="0" max="60" step="0.1" value="0" disabled />
+
+          <div class="time-labels">
+            <span>Duration: <strong id="clipDuration">0s</strong></span>
+            <span>Max reel: 90s</span>
+          </div>
+        </div>
+
+        <label>Horizontal crop offset</label>
+        <input type="range" id="cropX" min="-100" max="100" step="1" value="0" disabled />
+
+        <label>Vertical crop offset</label>
+        <input type="range" id="cropY" min="-100" max="100" step="1" value="0" disabled />
+
+        <label>Brightness <span id="brightnessVal">100%</span></label>
+        <input type="range" id="brightness" min="50" max="150" value="100" disabled />
+
+        <label>Contrast <span id="contrastVal">100%</span></label>
+        <input type="range" id="contrast" min="50" max="150" value="100" disabled />
+
+        <label>Saturation <span id="saturationVal">100%</span></label>
+        <input type="range" id="saturation" min="0" max="200" value="100" disabled />
+
+        <label>Warmth <span id="warmthVal">0</span></label>
+        <input type="range" id="warmth" min="-30" max="30" value="0" disabled />
+
+        <label>Reel caption (for Instagram post)</label>
+        <textarea id="igCaption" rows="3" placeholder="#reels #trending your caption here..."></textarea>
+        <button id="autoIgCaptionBtn" style="width:100%;margin-top:8px" disabled>Auto-generate Instagram caption</button>
+      </div>
+
+      <!-- CENTER: PREVIEW -->
+      <div class="panel">
+        <h2>Preview</h2>
+        <div class="preview-wrap">
+          <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+        </div>
+        <div class="btn-row" style="justify-content:center;margin-top:12px">
+          <button id="playBtn" disabled>Play</button>
+          <button id="pauseBtn" disabled>Pause</button>
+        </div>
+
+        <div class="panel" style="margin-top:12px;background:#0f1422">
+          <h2>On-video captions</h2>
+          <label>Caption text</label>
+          <input type="text" id="captionText" placeholder="Hook line here..." disabled />
+          <label>Start (sec)</label>
+          <input type="number" id="captionStart" min="0" step="0.1" value="0" disabled />
+          <label>End (sec)</label>
+          <input type="number" id="captionEnd" min="0" step="0.1" value="3" disabled />
+          <label>Position</label>
+          <select id="captionPos" disabled>
+            <option value="top">Top</option>
+            <option value="center">Center</option>
+            <option value="bottom" selected>Bottom</option>
+          </select>
+          <div class="btn-row">
+            <button id="autoSpeechCaptionsBtn" disabled>Auto captions from speech</button>
+            <button id="addCaptionBtn" disabled>Add caption</button>
+            <button id="clearCaptionsBtn" disabled>Clear all</button>
+          </div>
+          <label>Text style (auto from reference or manual)</label>
+          <select id="captionStylePos" disabled>
+            <option value="top">Top</option>
+            <option value="center">Center</option>
+            <option value="bottom" selected>Bottom</option>
+          </select>
+          <label>Font size <span id="captionFontSizeVal">52</span>px</label>
+          <input type="range" id="captionFontSize" min="36" max="72" value="52" disabled />
+          <div id="captionList"></div>
+        </div>
+
+        <div class="progress" id="exportProgress"><div class="progress-bar" id="exportBar"></div></div>
+        <div class="status" id="status">Upload a video to begin.</div>
+      </div>
+
+      <!-- RIGHT: INSIGHTS + PUBLISH -->
+      <div class="panel">
+        <h2>Reference insights</h2>
+        <button id="analyzeBtn" disabled>Analyze reference reel</button>
+        <button id="applyTipsBtn" disabled style="margin-top:8px;width:100%">Apply replication settings</button>
+        <div id="insightsPanel">
+          <p class="publish-note">Upload a reference reel to extract pacing, format, and style cues for replication.</p>
+        </div>
+
+        <h2 style="margin-top:16px">Connect Instagram</h2>
+        <div class="ig-card" id="igConnectCard">
+          <label>Meta App ID</label>
+          <input type="text" id="metaAppId" placeholder="1234567890123456" />
+          <label>Meta App Secret</label>
+          <input type="password" id="metaAppSecret" placeholder="Saved locally on server only" />
+          <button id="saveMetaConfigBtn" style="width:100%;margin-top:8px">Save Meta app config</button>
+          <button id="connectIgBtn" class="primary" style="width:100%;margin-top:8px" disabled>Connect Instagram</button>
+          <div id="igAccountInfo" class="publish-note"></div>
+          <p class="publish-note">
+            Needs Instagram <strong>Business/Creator</strong> account linked to a Facebook Page.
+            Add redirect URI in Meta app: <code>http://localhost:8000/auth/instagram/callback</code>
+          </p>
+        </div>
+
+        <button id="loadIgInsightsBtn" style="width:100%;margin-top:8px" disabled>Load my reel insights</button>
+        <div id="igInsightsPanel"></div>
+
+        <h2 style="margin-top:16px">Export & publish</h2>
+        <div class="btn-row">
+          <button id="exportBtn" class="primary" disabled>Export reel (MP4/WebM)</button>
+        </div>
+        <a id="downloadLink" style="display:none;margin-top:8px;color:#f9a8d4" download="reel.mp4">Download exported reel</a>
+
+        <div style="margin-top:14px">
+          <label>Public video URL (required to publish)</label>
+          <input type="url" id="videoPublicUrl" placeholder="https://your-host.com/reel.mp4" />
+          <button id="publishBtn" disabled style="width:100%;margin-top:8px">Publish to Instagram Reels</button>
+
+          <details>
+            <summary>Advanced: manual API fields</summary>
+            <label>Instagram User ID</label>
+            <input type="text" id="igUserId" placeholder="Auto-filled when connected" />
+            <label>Access token</label>
+            <input type="text" id="igToken" placeholder="Auto-filled when connected" />
+          </details>
+
+          <p class="publish-note">
+            Export → upload MP4 to a public HTTPS URL → publish.
+            When connected, publish uses your linked Instagram account automatically.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <video id="sourceVideo" playsinline style="display:none"></video>
+  <video id="referenceVideo" playsinline style="display:none"></video>
+
+  <script>
+    const OUT_W = 1080;
+    const OUT_H = 1920;
+    const MAX_REEL_SEC = 90;
+
+    const videoInput = document.getElementById("videoInput");
+    const referenceInput = document.getElementById("referenceInput");
+    const sourceVideo = document.getElementById("sourceVideo");
+    const referenceVideo = document.getElementById("referenceVideo");
+    const previewCanvas = document.getElementById("previewCanvas");
+    const ctx = previewCanvas.getContext("2d");
+
+    const trimStart = document.getElementById("trimStart");
+    const trimEnd = document.getElementById("trimEnd");
+    const cropX = document.getElementById("cropX");
+    const cropY = document.getElementById("cropY");
+    const brightness = document.getElementById("brightness");
+    const contrast = document.getElementById("contrast");
+    const saturation = document.getElementById("saturation");
+    const warmth = document.getElementById("warmth");
+
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const applyTipsBtn = document.getElementById("applyTipsBtn");
+    const publishBtn = document.getElementById("publishBtn");
+    const addCaptionBtn = document.getElementById("addCaptionBtn");
+    const clearCaptionsBtn = document.getElementById("clearCaptionsBtn");
+    const autoSpeechCaptionsBtn = document.getElementById("autoSpeechCaptionsBtn");
+    const autoIgCaptionBtn = document.getElementById("autoIgCaptionBtn");
+    const captionStylePos = document.getElementById("captionStylePos");
+    const captionFontSize = document.getElementById("captionFontSize");
+
+    const statusEl = document.getElementById("status");
+    const insightsPanel = document.getElementById("insightsPanel");
+    const captionList = document.getElementById("captionList");
+    const downloadLink = document.getElementById("downloadLink");
+    const exportProgress = document.getElementById("exportProgress");
+    const exportBar = document.getElementById("exportBar");
+    const fetchSourceBtn = document.getElementById("fetchSourceBtn");
+    const fetchReferenceBtn = document.getElementById("fetchReferenceBtn");
+    const sourceUrlInput = document.getElementById("sourceUrlInput");
+    const referenceUrlInput = document.getElementById("referenceUrlInput");
+    const serverBadge = document.getElementById("serverBadge");
+    const metaAppId = document.getElementById("metaAppId");
+    const metaAppSecret = document.getElementById("metaAppSecret");
+    const saveMetaConfigBtn = document.getElementById("saveMetaConfigBtn");
+    const connectIgBtn = document.getElementById("connectIgBtn");
+    const igAccountInfo = document.getElementById("igAccountInfo");
+    const loadIgInsightsBtn = document.getElementById("loadIgInsightsBtn");
+    const igInsightsPanel = document.getElementById("igInsightsPanel");
+    const loadDualCamClipBtn = document.getElementById("loadDualCamClipBtn");
+    const loadProjectWorkflowBtn = document.getElementById("loadProjectWorkflowBtn");
+    const dualCamFocusRow = document.getElementById("dualCamFocusRow");
+    const focusLeftBtn = document.getElementById("focusLeftBtn");
+    const focusCenterBtn = document.getElementById("focusCenterBtn");
+    const focusRightBtn = document.getElementById("focusRightBtn");
+
+    const API_BASE = window.location.origin;
+    const DEFAULT_REFERENCE_URL = "https://www.instagram.com/reel/DZ2-PAziI2a/";
+    const PROJECT_SOURCE_PATH = "samples/dual-camera-clip.webm";
+    const PROJECT_REFERENCE_PATH = "samples/reference-reel-DZ2-PAziI2a.mp4";
+    let igConnected = false;
+
+    let captions = [];
+    let rafId = null;
+    let isPlaying = false;
+    let lastInsights = null;
+    let exportedBlob = null;
+    let sourceVideoUrl = null;
+    let referenceVideoUrl = null;
+    let exportAudioCtx = null;
+    let exportAudioDest = null;
+    let lastTranscript = "";
+    let captionStyle = {
+      pos: "bottom",
+      fontSize: 52,
+      fillColor: "rgba(0,0,0,0.55)",
+      strokeColor: "#ffffff",
+      strokeWidth: 4,
+      fontFamily: "Arial, sans-serif",
+      fontWeight: "bold"
+    };
+
+    function setStatus(msg) { statusEl.textContent = msg; }
+    function setProgress(pct) {
+      exportProgress.style.display = pct >= 0 ? "block" : "none";
+      exportBar.style.width = `${Math.min(100, pct)}%`;
+    }
+
+    function enableControls(enabled) {
+      [trimStart, trimEnd, cropX, cropY, brightness, contrast, saturation, warmth,
+        playBtn, pauseBtn, exportBtn, addCaptionBtn, clearCaptionsBtn,
+        autoSpeechCaptionsBtn, autoIgCaptionBtn, captionStylePos, captionFontSize,
+        document.getElementById("captionText"), document.getElementById("captionStart"),
+        document.getElementById("captionEnd"), document.getElementById("captionPos")
+      ].forEach(el => el.disabled = !enabled);
+      publishBtn.disabled = !enabled;
+    }
+
+    function applyCaptionStyleToUI() {
+      captionStylePos.value = captionStyle.pos;
+      captionFontSize.value = captionStyle.fontSize;
+      document.getElementById("captionFontSizeVal").textContent = captionStyle.fontSize;
+      document.getElementById("captionPos").value = captionStyle.pos;
+    }
+
+    function clipDuration() {
+      return Math.max(0, parseFloat(trimEnd.value) - parseFloat(trimStart.value));
+    }
+
+    function updateTrimLabels() {
+      document.getElementById("trimStartLabel").textContent = `${parseFloat(trimStart.value).toFixed(1)}s`;
+      document.getElementById("trimEndLabel").textContent = `${parseFloat(trimEnd.value).toFixed(1)}s`;
+      const dur = clipDuration();
+      document.getElementById("clipDuration").textContent = `${dur.toFixed(1)}s`;
+      if (dur > MAX_REEL_SEC) {
+        document.getElementById("clipDuration").style.color = "#f87171";
+      } else {
+        document.getElementById("clipDuration").style.color = "";
+      }
+    }
+
+    function getFilterString() {
+      const b = brightness.value;
+      const c = contrast.value;
+      const s = saturation.value;
+      const w = parseInt(warmth.value, 10);
+      const sepia = Math.max(0, w) * 0.8;
+      const hue = w < 0 ? w * 3 : 0;
+      return `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sepia}%) hue-rotate(${hue}deg)`;
+    }
+
+    function drawFrame() {
+      if (!sourceVideo.videoWidth) return;
+
+      const vw = sourceVideo.videoWidth;
+      const vh = sourceVideo.videoHeight;
+      const targetAspect = OUT_W / OUT_H;
+      const videoAspect = vw / vh;
+
+      let sx, sy, sw, sh;
+      if (videoAspect > targetAspect) {
+        sh = vh;
+        sw = vh * targetAspect;
+        sx = (vw - sw) / 2;
+        sy = 0;
+      } else {
+        sw = vw;
+        sh = vw / targetAspect;
+        sx = 0;
+        sy = (vh - sh) / 2;
+      }
+
+      const offsetX = (parseInt(cropX.value, 10) / 100) * (vw - sw) * 0.5;
+      const offsetY = (parseInt(cropY.value, 10) / 100) * (vh - sh) * 0.5;
+      sx = Math.max(0, Math.min(vw - sw, sx + offsetX));
+      sy = Math.max(0, Math.min(vh - sh, sy + offsetY));
+
+      ctx.save();
+      ctx.filter = getFilterString();
+      ctx.drawImage(sourceVideo, sx, sy, sw, sh, 0, 0, OUT_W, OUT_H);
+      ctx.filter = "none";
+
+      const t = sourceVideo.currentTime - parseFloat(trimStart.value);
+      captions.forEach(cap => {
+        if (t >= cap.start && t <= cap.end) {
+          drawCaption(cap);
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawCaption(cap) {
+      const style = { ...captionStyle, ...(cap.style || {}) };
+      const pad = 48;
+      const maxW = OUT_W - pad * 2;
+      const fontSize = style.fontSize || 52;
+      const lineH = Math.round(fontSize * 1.2);
+
+      ctx.font = `${style.fontWeight || "bold"} ${fontSize}px ${style.fontFamily || "Arial, sans-serif"}`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = style.fillColor || "rgba(0,0,0,0.55)";
+      ctx.strokeStyle = style.strokeColor || "#ffffff";
+      ctx.lineWidth = style.strokeWidth || 4;
+
+      const lines = wrapText(ctx, cap.text, maxW);
+      const pos = cap.pos || style.pos || "bottom";
+      let y;
+      if (pos === "top") y = pad + lineH;
+      else if (pos === "center") y = OUT_H / 2 - (lines.length * lineH) / 2;
+      else y = OUT_H - pad - lines.length * lineH;
+
+      lines.forEach((line, i) => {
+        const ly = y + i * lineH;
+        if (ctx.lineWidth > 0) ctx.strokeText(line, OUT_W / 2, ly);
+        ctx.fillText(line, OUT_W / 2, ly);
+      });
+    }
+
+    function wrapText(context, text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (context.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [text];
+    }
+
+    function renderLoop() {
+      drawFrame();
+      if (isPlaying) {
+        const end = parseFloat(trimEnd.value);
+        if (sourceVideo.currentTime >= end) {
+          sourceVideo.pause();
+          isPlaying = false;
+        } else {
+          rafId = requestAnimationFrame(renderLoop);
+        }
+      }
+    }
+
+    function setupVideo(videoEl, file, onReady) {
+      const url = URL.createObjectURL(file);
+      videoEl.src = url;
+      videoEl.onloadedmetadata = () => onReady(url);
+    }
+
+    function releaseVideoUrl(newUrl, oldUrl) {
+      if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
+      return newUrl;
+    }
+
+    function loadSourceFromBlobUrl(url, label) {
+      sourceVideoUrl = releaseVideoUrl(url, sourceVideoUrl);
+      exportAudioCtx = null;
+      exportAudioDest = null;
+      sourceVideo.src = url;
+      sourceVideo.onloadedmetadata = () => {
+        const dur = sourceVideo.duration;
+        trimStart.max = dur;
+        trimEnd.max = dur;
+        trimStart.value = 0;
+        trimEnd.value = Math.min(dur, MAX_REEL_SEC);
+        trimStart.disabled = false;
+        trimEnd.disabled = false;
+        updateTrimLabels();
+        enableControls(true);
+        applyCaptionStyleToUI();
+        sourceVideo.currentTime = 0;
+        updateDualCamFocusUI();
+        drawFrame();
+        setStatus(`Loaded ${label} (${dur.toFixed(1)}s). Trim, add captions, then export.`);
+      };
+    }
+
+    async function loadProjectClip(path, label) {
+      setStatus(`Loading ${label}...`);
+      const res = await fetch(`${API_BASE}/${path}`);
+      if (!res.ok) throw new Error(`Could not load ${path}`);
+      const blob = await res.blob();
+      loadSourceFromBlobUrl(URL.createObjectURL(blob), label);
+      await new Promise(resolve => {
+        if (sourceVideo.readyState >= 1) resolve();
+        else sourceVideo.addEventListener("loadedmetadata", resolve, { once: true });
+      });
+    }
+
+    async function loadProjectReference() {
+      referenceUrlInput.value = DEFAULT_REFERENCE_URL;
+      try {
+        const localRes = await fetch(`${API_BASE}/${PROJECT_REFERENCE_PATH}`);
+        if (localRes.ok) {
+          const blob = await localRes.blob();
+          loadReferenceFromBlobUrl(URL.createObjectURL(blob), "Lifting Love Reacts [reference]");
+          await new Promise(resolve => {
+            if (referenceVideo.readyState >= 1) resolve();
+            else referenceVideo.addEventListener("loadedmetadata", resolve, { once: true });
+          });
+          return;
+        }
+      } catch {
+        // fall through to remote fetch
+      }
+      await fetchVideoFromLink(DEFAULT_REFERENCE_URL, "reference");
+      await new Promise(resolve => {
+        if (referenceVideo.readyState >= 1) resolve();
+        else referenceVideo.addEventListener("loadedmetadata", resolve, { once: true });
+      });
+    }
+
+    function updateDualCamFocusUI() {
+      if (!sourceVideo.videoWidth) return;
+      const isDualCam = sourceVideo.videoWidth / sourceVideo.videoHeight > 1.8;
+      dualCamFocusRow.style.display = isDualCam ? "flex" : "none";
+    }
+
+    function setDualCamFocus(position) {
+      if (position === "left") cropX.value = -100;
+      else if (position === "right") cropX.value = 100;
+      else cropX.value = 0;
+      drawFrame();
+      setStatus(`Dual-cam focus: ${position}. Adjust trim, then auto-caption.`);
+    }
+
+    async function runProjectWorkflow() {
+      loadProjectWorkflowBtn.disabled = true;
+      try {
+        await loadProjectClip(PROJECT_SOURCE_PATH, "dual-camera clip");
+        setDualCamFocus("left");
+        await loadProjectReference();
+        await analyzeReference();
+        if (lastInsights) applyTipsBtn.click();
+        setStatus("Clip + reference ready. Pick Left/Right cam, trim, then Auto captions from speech.");
+      } catch (err) {
+        setStatus(`Workflow error: ${err.message}`);
+      } finally {
+        loadProjectWorkflowBtn.disabled = false;
+      }
+    }
+
+    function loadReferenceFromBlobUrl(url, label) {
+      referenceVideoUrl = releaseVideoUrl(url, referenceVideoUrl);
+      referenceVideo.src = url;
+      referenceVideo.onloadedmetadata = () => {
+        analyzeBtn.disabled = false;
+        setStatus(`Reference loaded: ${label} (${referenceVideo.duration.toFixed(1)}s). Click Analyze.`);
+      };
+    }
+
+    async function fetchVideoFromLink(url, target) {
+      if (!url.trim()) throw new Error("Paste a YouTube or Instagram link first.");
+
+      setStatus("Fetching video info...");
+      const infoRes = await fetch(`${API_BASE}/api/fetch-info`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: url.trim() })
+      });
+      const info = await infoRes.json();
+      if (!infoRes.ok) throw new Error(info.error || "Could not read link.");
+
+      const title = info.title || "video";
+      const platform = info.platform || "unknown";
+      setStatus(`Downloading from ${platform}: ${title}${info.cached ? " (cached)" : ""}...`);
+
+      const videoRes = await fetch(`${API_BASE}/api/fetch-video`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: url.trim() })
+      });
+
+      if (!videoRes.ok) {
+        const err = await videoRes.json().catch(() => ({}));
+        throw new Error(err.error || "Download failed.");
+      }
+
+      const blob = await videoRes.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const label = `${title} [${platform}]`;
+
+      if (target === "source") loadSourceFromBlobUrl(blobUrl, label);
+      else loadReferenceFromBlobUrl(blobUrl, label);
+
+      return label;
+    }
+
+    async function checkFetchServer() {
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        const data = await res.json();
+        if (data.ok) {
+          serverBadge.textContent = `Fetch server ready (yt-dlp ${data.yt_dlp})`;
+          serverBadge.className = "server-badge ok";
+          return true;
+        }
+      } catch {
+        // fall through
+      }
+      serverBadge.textContent = "Start video_fetch_server.py for link import";
+      serverBadge.className = "server-badge bad";
+      return false;
+    }
+
+    checkFetchServer().then(async ok => {
+      referenceUrlInput.value = DEFAULT_REFERENCE_URL;
+      const urlParams = new URLSearchParams(window.location.search);
+      if (ok && urlParams.get("project") === "1") {
+        await runProjectWorkflow();
+      }
+    });
+
+    loadDualCamClipBtn.addEventListener("click", async () => {
+      loadDualCamClipBtn.disabled = true;
+      try {
+        await loadProjectClip(PROJECT_SOURCE_PATH, "dual-camera clip");
+      } catch (err) {
+        setStatus(`Load error: ${err.message}`);
+      } finally {
+        loadDualCamClipBtn.disabled = false;
+      }
+    });
+
+    loadProjectWorkflowBtn.addEventListener("click", runProjectWorkflow);
+    focusLeftBtn.addEventListener("click", () => setDualCamFocus("left"));
+    focusCenterBtn.addEventListener("click", () => setDualCamFocus("center"));
+    focusRightBtn.addEventListener("click", () => setDualCamFocus("right"));
+
+    async function refreshInstagramStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/instagram/status`);
+        const data = await res.json();
+        if (data.app_id) metaAppId.value = data.app_id;
+
+        igConnected = !!data.connected;
+        connectIgBtn.disabled = !data.configured;
+        loadIgInsightsBtn.disabled = !igConnected;
+
+        if (igConnected) {
+          connectIgBtn.textContent = "Reconnect Instagram";
+          igAccountInfo.innerHTML = `
+            <div class="ig-connected">
+              <div>
+                <strong>@${data.username || "connected"}</strong><br>
+                <small>${data.page_name || ""} · ID ${data.ig_user_id}</small>
+              </div>
+            </div>
+            <button id="disconnectIgBtn" style="width:100%">Disconnect</button>
+          `;
+          document.getElementById("igUserId").value = data.ig_user_id || "";
+          document.getElementById("igToken").value = "(managed by server)";
+          document.getElementById("disconnectIgBtn").addEventListener("click", async () => {
+            await fetch(`${API_BASE}/api/instagram/disconnect`, { method: "POST" });
+            igInsightsPanel.innerHTML = "";
+            refreshInstagramStatus();
+            setStatus("Instagram disconnected.");
+          });
+        } else if (data.expired) {
+          igAccountInfo.innerHTML = "<span style='color:#fca5a5'>Session expired — reconnect Instagram.</span>";
+          connectIgBtn.textContent = "Connect Instagram";
+        } else {
+          igAccountInfo.textContent = data.configured
+            ? "Meta app saved. Click Connect Instagram."
+            : "Save Meta App ID + Secret first.";
+          connectIgBtn.textContent = "Connect Instagram";
+        }
+      } catch {
+        igAccountInfo.textContent = "Start video_fetch_server.py for Instagram connect.";
+      }
+    }
+
+    saveMetaConfigBtn.addEventListener("click", async () => {
+      const app_id = metaAppId.value.trim();
+      const app_secret = metaAppSecret.value.trim();
+      if (!app_id || !app_secret) {
+        setStatus("Enter Meta App ID and App Secret.");
+        return;
+      }
+      const res = await fetch(`${API_BASE}/api/instagram/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ app_id, app_secret })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Failed to save Meta config.");
+        return;
+      }
+      metaAppSecret.value = "";
+      setStatus("Meta app saved. Now click Connect Instagram.");
+      refreshInstagramStatus();
+    });
+
+    connectIgBtn.addEventListener("click", () => {
+      window.location.href = `${API_BASE}/auth/instagram/connect`;
+    });
+
+    loadIgInsightsBtn.addEventListener("click", async () => {
+      loadIgInsightsBtn.disabled = true;
+      setStatus("Loading your reel insights...");
+      try {
+        const res = await fetch(`${API_BASE}/api/instagram/insights`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load insights.");
+
+        if (!data.reels.length) {
+          igInsightsPanel.innerHTML = "<p class='publish-note'>No reels found on your account.</p>";
+          return;
+        }
+
+        igInsightsPanel.innerHTML = data.reels.map((reel, idx) => `
+          <div class="reel-insight-item" data-permalink="${reel.permalink || ""}">
+            <strong>#${idx + 1}</strong> ${reel.caption || "(no caption)"}<br>
+            <small>
+              Plays: ${reel.metrics.plays ?? "—"} · Reach: ${reel.metrics.reach ?? "—"} ·
+              Likes: ${reel.likes ?? "—"} · Shares: ${reel.metrics.shares ?? "—"}
+            </small>
+          </div>
+        `).join("");
+
+        igInsightsPanel.querySelectorAll(".reel-insight-item").forEach(el => {
+          el.addEventListener("click", () => {
+            const link = el.dataset.permalink;
+            if (!link) return;
+            referenceUrlInput.value = link;
+            setStatus("Top reel link copied to reference import. Click 'Import reference from link'.");
+          });
+        });
+
+        setStatus(`Loaded ${data.reels.length} reels from @${data.username}. Click one to use as reference.`);
+      } catch (err) {
+        setStatus(`Insights error: ${err.message}`);
+      } finally {
+        loadIgInsightsBtn.disabled = !igConnected;
+      }
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const igParam = urlParams.get("instagram");
+    const igMsg = urlParams.get("msg");
+    if (igParam === "connected") {
+      setStatus("Instagram connected successfully!");
+      history.replaceState({}, "", "/reel_creator.html");
+    } else if (igParam === "error") {
+      setStatus(`Instagram connect error: ${igMsg || "unknown"}`);
+      history.replaceState({}, "", "/reel_creator.html");
+    }
+    refreshInstagramStatus();
+
+    videoInput.addEventListener("change", () => {
+      const file = videoInput.files[0];
+      if (!file) return;
+
+      setupVideo(sourceVideo, file, (url) => {
+        loadSourceFromBlobUrl(url, file.name);
+      });
+    });
+
+    fetchSourceBtn.addEventListener("click", async () => {
+      fetchSourceBtn.disabled = true;
+      try {
+        await fetchVideoFromLink(sourceUrlInput.value, "source");
+      } catch (err) {
+        setStatus(`Import error: ${err.message}`);
+      } finally {
+        fetchSourceBtn.disabled = false;
+      }
+    });
+
+    referenceInput.addEventListener("change", () => {
+      const file = referenceInput.files[0];
+      if (!file) return;
+      setupVideo(referenceVideo, file, (url) => {
+        loadReferenceFromBlobUrl(url, file.name);
+      });
+    });
+
+    fetchReferenceBtn.addEventListener("click", async () => {
+      fetchReferenceBtn.disabled = true;
+      try {
+        await fetchVideoFromLink(referenceUrlInput.value, "reference");
+      } catch (err) {
+        setStatus(`Import error: ${err.message}`);
+      } finally {
+        fetchReferenceBtn.disabled = false;
+      }
+    });
+
+    [trimStart, trimEnd, cropX, cropY, brightness, contrast, saturation, warmth].forEach(el => {
+      el.addEventListener("input", () => {
+        document.getElementById("brightnessVal").textContent = `${brightness.value}%`;
+        document.getElementById("contrastVal").textContent = `${contrast.value}%`;
+        document.getElementById("saturationVal").textContent = `${saturation.value}%`;
+        document.getElementById("warmthVal").textContent = warmth.value;
+        if (parseFloat(trimStart.value) >= parseFloat(trimEnd.value)) {
+          trimEnd.value = Math.min(parseFloat(trimStart.value) + 0.5, parseFloat(trimEnd.max));
+        }
+        updateTrimLabels();
+        drawFrame();
+      });
+    });
+
+    playBtn.addEventListener("click", () => {
+      sourceVideo.currentTime = parseFloat(trimStart.value);
+      isPlaying = true;
+      sourceVideo.play();
+      renderLoop();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      isPlaying = false;
+      sourceVideo.pause();
+      if (rafId) cancelAnimationFrame(rafId);
+      drawFrame();
+    });
+
+    captionStylePos.addEventListener("change", () => {
+      captionStyle.pos = captionStylePos.value;
+      document.getElementById("captionPos").value = captionStyle.pos;
+      drawFrame();
+    });
+
+    captionFontSize.addEventListener("input", () => {
+      captionStyle.fontSize = parseInt(captionFontSize.value, 10);
+      document.getElementById("captionFontSizeVal").textContent = captionStyle.fontSize;
+      drawFrame();
+    });
+
+    autoSpeechCaptionsBtn.addEventListener("click", async () => {
+      autoSpeechCaptionsBtn.disabled = true;
+      setProgress(5);
+      setStatus("Transcribing speech (first run may download Whisper model)...");
+      try {
+        const videoRes = await fetch(sourceVideo.src);
+        const blob = await videoRes.blob();
+        const form = new FormData();
+        form.append("video", blob, "source.mp4");
+        form.append("trim_start", trimStart.value);
+        form.append("trim_end", trimEnd.value);
+
+        const res = await fetch(`${API_BASE}/api/transcribe`, { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Transcription failed.");
+
+        lastTranscript = data.transcript || "";
+        captions = (data.segments || []).map(seg => ({
+          text: seg.text,
+          start: Math.max(0, seg.start),
+          end: Math.min(clipDuration(), Math.max(0.1, seg.end)),
+          pos: captionStyle.pos
+        })).filter(seg => seg.end > seg.start && seg.text);
+
+        if (!captions.length && lastTranscript) {
+          captions = [{
+            text: lastTranscript.slice(0, 120),
+            start: 0,
+            end: Math.min(4, clipDuration()),
+            pos: captionStyle.pos
+          }];
+        }
+
+        renderCaptionList();
+        drawFrame();
+        setProgress(100);
+        setStatus(`Auto-generated ${captions.length} on-video captions (${data.engine || "speech"}).`);
+      } catch (err) {
+        setProgress(-1);
+        setStatus(`Speech captions error: ${err.message}`);
+      } finally {
+        autoSpeechCaptionsBtn.disabled = false;
+      }
+    });
+
+    autoIgCaptionBtn.addEventListener("click", async () => {
+      autoIgCaptionBtn.disabled = true;
+      setStatus("Generating Instagram caption...");
+      try {
+        let transcript = lastTranscript;
+        if (!transcript) {
+          const videoRes = await fetch(sourceVideo.src);
+          const blob = await videoRes.blob();
+          const form = new FormData();
+          form.append("video", blob, "source.mp4");
+          form.append("trim_start", trimStart.value);
+          form.append("trim_end", trimEnd.value);
+          const res = await fetch(`${API_BASE}/api/transcribe`, { method: "POST", body: form });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Need transcript first.");
+          transcript = data.transcript || "";
+          lastTranscript = transcript;
+        }
+
+        const capRes = await fetch(`${API_BASE}/api/generate-caption`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transcript })
+        });
+        const capData = await capRes.json();
+        if (!capRes.ok) throw new Error(capData.error || "Caption generation failed.");
+
+        document.getElementById("igCaption").value = capData.caption;
+        setStatus("Instagram caption auto-generated from speech.");
+      } catch (err) {
+        setStatus(`Caption error: ${err.message}`);
+      } finally {
+        autoIgCaptionBtn.disabled = false;
+      }
+    });
+
+    addCaptionBtn.addEventListener("click", () => {
+      const text = document.getElementById("captionText").value.trim();
+      if (!text) return;
+      captions.push({
+        text,
+        start: parseFloat(document.getElementById("captionStart").value),
+        end: parseFloat(document.getElementById("captionEnd").value),
+        pos: document.getElementById("captionPos").value || captionStyle.pos
+      });
+      renderCaptionList();
+      drawFrame();
+    });
+
+    clearCaptionsBtn.addEventListener("click", () => {
+      captions = [];
+      renderCaptionList();
+      drawFrame();
+    });
+
+    function renderCaptionList() {
+      captionList.innerHTML = captions.map((c, i) =>
+        `<div class="caption-item">${c.text}<br><small>${c.start}s–${c.end}s · ${c.pos}</small></div>`
+      ).join("");
+    }
+
+    // --- Reference reel analysis ---
+    async function analyzeReference() {
+      if (!referenceVideo.videoWidth) return;
+      setStatus("Analyzing reference reel...");
+      analyzeBtn.disabled = true;
+
+      const duration = referenceVideo.duration;
+      const w = referenceVideo.videoWidth;
+      const h = referenceVideo.videoHeight;
+      const aspect = w / h;
+      const isVertical = aspect < 0.7;
+
+      const cuts = await detectCuts(referenceVideo);
+      const colors = await sampleColors(referenceVideo);
+      const textStyle = await analyzeTextStyle(referenceVideo);
+      const avgShot = duration / Math.max(1, cuts.length + 1);
+      const pace = avgShot < 2 ? "fast" : avgShot < 4 ? "medium" : "slow";
+
+      const tips = [];
+      if (!isVertical) tips.push("Crop to 9:16 vertical — reference is not vertical.");
+      else tips.push("Match 9:16 vertical format (already applied in export).");
+
+      if (pace === "fast") {
+        tips.push(`Fast cuts (~${avgShot.toFixed(1)}s per shot). Trim clips to 1–2 seconds.`);
+        tips.push("Use a strong hook caption in the first 1–2 seconds.");
+      } else if (pace === "medium") {
+        tips.push(`Medium pacing (~${avgShot.toFixed(1)}s per shot). Hold shots 2–4 seconds.`);
+      } else {
+        tips.push(`Slow pacing (~${avgShot.toFixed(1)}s per shot). Let scenes breathe, focus on storytelling.`);
+      }
+
+      if (colors.brightness > 140) {
+        tips.push("Reference is bright — increase brightness and saturation slightly.");
+      } else if (colors.brightness < 90) {
+        tips.push("Reference is moody/dark — lower brightness, raise contrast.");
+      }
+
+      if (colors.warmth > 0) tips.push("Warm color grade detected — add positive warmth filter.");
+      else if (colors.warmth < 0) tips.push("Cool tone detected — use negative warmth.");
+
+      if (duration <= 15) tips.push("Short reel (≤15s) — ideal for hooks and trends.");
+      else if (duration <= 30) tips.push("Standard reel length (15–30s) — balance hook + value.");
+      else tips.push("Long-form reel (30s+) — use chapter-style captions.");
+
+      tips.push(`Text style: ${textStyle.pos} position, ~${textStyle.fontSize}px, ${textStyle.strokeWidth > 0 ? "outlined" : "solid"} text.`);
+
+      lastInsights = {
+        duration, aspect, isVertical, cuts: cuts.length, avgShot, pace,
+        colors, tips, textStyle,
+        suggestedTrim: Math.min(duration, MAX_REEL_SEC),
+        suggestedBrightness: colors.brightness > 120 ? 110 : colors.brightness < 100 ? 90 : 100,
+        suggestedContrast: colors.contrast > 1.1 ? 110 : 100,
+        suggestedSaturation: colors.saturation > 1.2 ? 115 : 105,
+        suggestedWarmth: Math.round(colors.warmth * 10)
+      };
+
+      insightsPanel.innerHTML = `
+        <div class="insight-card">
+          <strong>Duration:</strong> ${duration.toFixed(1)}s<br>
+          <strong>Resolution:</strong> ${w}×${h} (${isVertical ? "vertical ✓" : "horizontal — crop needed"})<br>
+          <strong>Estimated cuts:</strong> ${cuts.length} (${pace} pace, ~${avgShot.toFixed(1)}s/shot)<br>
+          <strong>Brightness:</strong> ${colors.brightness.toFixed(0)}/255<br>
+          <strong>Color tone:</strong> ${colors.warmth > 0 ? "warm" : colors.warmth < 0 ? "cool" : "neutral"}<br>
+          <strong>Text style:</strong> ${textStyle.pos}, ${textStyle.fontSize}px, ${textStyle.strokeWidth > 0 ? "white outline" : "plain white"}
+        </div>
+        ${tips.map(t => `<div class="tip">${t}</div>`).join("")}
+      `;
+
+      applyTipsBtn.disabled = false;
+      analyzeBtn.disabled = false;
+      setStatus("Reference analysis complete. Click 'Apply replication settings' to copy technique.");
+    }
+
+    async function detectCuts(video) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 160;
+      canvas.height = 90;
+      const c = canvas.getContext("2d");
+      const cuts = [];
+      let prev = null;
+      const step = 0.4;
+      const threshold = 35;
+
+      for (let t = 0; t < video.duration; t += step) {
+        await seekVideo(video, t);
+        c.drawImage(video, 0, 0, 160, 90);
+        const data = c.getImageData(0, 0, 160, 90).data;
+        const diff = prev ? frameDiff(prev, data) : 0;
+        if (prev && diff > threshold) cuts.push(t);
+        prev = data;
+      }
+      return cuts;
+    }
+
+    async function sampleColors(video) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 80;
+      canvas.height = 80;
+      const c = canvas.getContext("2d");
+      let r = 0, g = 0, b = 0, samples = 0;
+      let brightSum = 0, satSum = 0;
+
+      for (let t = 0; t < video.duration; t += video.duration / 8) {
+        await seekVideo(video, t);
+        c.drawImage(video, 0, 0, 80, 80);
+        const data = c.getImageData(0, 0, 80, 80).data;
+        for (let i = 0; i < data.length; i += 4) {
+          const pr = data[i], pg = data[i+1], pb = data[i+2];
+          r += pr; g += pg; b += pb;
+          brightSum += (pr + pg + pb) / 3;
+          const max = Math.max(pr, pg, pb), min = Math.min(pr, pg, pb);
+          satSum += max === 0 ? 0 : (max - min) / max;
+          samples++;
+        }
+      }
+
+      r /= samples; g /= samples; b /= samples;
+      const brightness = brightSum / samples;
+      const warmth = (r - b) / 255;
+      const saturation = satSum / samples;
+
+      const avg = (r + g + b) / 3;
+      const variance = Math.abs(r - avg) + Math.abs(g - avg) + Math.abs(b - avg);
+      const contrast = variance / 255 + 0.8;
+
+      return { brightness, warmth, saturation, contrast };
+    }
+
+    async function analyzeTextStyle(video) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 108;
+      canvas.height = 192;
+      const c = canvas.getContext("2d");
+      const zones = { top: 0, center: 0, bottom: 0 };
+      let outlineScore = 0;
+      let samples = 0;
+
+      const steps = Math.min(12, Math.max(6, Math.floor(video.duration / 2)));
+      for (let i = 0; i < steps; i++) {
+        const t = (video.duration / steps) * i;
+        await seekVideo(video, t);
+        c.drawImage(video, 0, 0, 108, 192);
+        const data = c.getImageData(0, 0, 108, 192).data;
+        const h = 192;
+        const third = h / 3;
+
+        for (let y = 0; y < h; y += 2) {
+          const zone = y < third ? "top" : y < third * 2 ? "center" : "bottom";
+          for (let x = 0; x < 108; x += 2) {
+            const idx = (y * 108 + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const bright = (r + g + b) / 3;
+            const contrast = Math.max(r, g, b) - Math.min(r, g, b);
+            if (bright > 185 && contrast > 35) zones[zone]++;
+            if (bright > 210 && contrast > 50) outlineScore++;
+            samples++;
+          }
+        }
+      }
+
+      const pos = Object.entries(zones).sort((a, b) => b[1] - a[1])[0][0];
+      const textDensity = zones[pos] / Math.max(1, samples);
+      const fontSize = textDensity > 0.008 ? 58 : textDensity > 0.004 ? 52 : 46;
+      const useOutline = outlineScore / Math.max(1, samples) > 0.0015;
+
+      return {
+        pos,
+        fontSize,
+        fillColor: useOutline ? "rgba(0,0,0,0.55)" : "#ffffff",
+        strokeColor: "#ffffff",
+        strokeWidth: useOutline ? 4 : 0,
+        fontFamily: "Arial, sans-serif",
+        fontWeight: "bold"
+      };
+    }
+
+    function frameDiff(prev, curr) {
+      let sum = 0;
+      for (let i = 0; i < prev.length; i += 16) {
+        sum += Math.abs(prev[i] - curr[i]) + Math.abs(prev[i+1] - curr[i+1]) + Math.abs(prev[i+2] - curr[i+2]);
+      }
+      return sum / (prev.length / 16);
+    }
+
+    function seekVideo(video, time) {
+      return new Promise(resolve => {
+        const onSeeked = () => { video.removeEventListener("seeked", onSeeked); resolve(); };
+        video.addEventListener("seeked", onSeeked);
+        video.currentTime = Math.min(time, video.duration - 0.01);
+      });
+    }
+
+    analyzeBtn.addEventListener("click", analyzeReference);
+
+    applyTipsBtn.addEventListener("click", () => {
+      if (!lastInsights) return;
+      trimEnd.value = Math.min(parseFloat(trimStart.value) + lastInsights.suggestedTrim, parseFloat(trimEnd.max));
+      brightness.value = lastInsights.suggestedBrightness;
+      contrast.value = lastInsights.suggestedContrast;
+      saturation.value = lastInsights.suggestedSaturation;
+      warmth.value = Math.max(-30, Math.min(30, lastInsights.suggestedWarmth));
+      if (lastInsights.textStyle) {
+        captionStyle = { ...captionStyle, ...lastInsights.textStyle };
+        applyCaptionStyleToUI();
+        captions = captions.map(cap => ({ ...cap, pos: captionStyle.pos }));
+        renderCaptionList();
+      }
+      updateTrimLabels();
+      document.getElementById("brightnessVal").textContent = `${brightness.value}%`;
+      document.getElementById("contrastVal").textContent = `${contrast.value}%`;
+      document.getElementById("saturationVal").textContent = `${saturation.value}%`;
+      document.getElementById("warmthVal").textContent = warmth.value;
+      drawFrame();
+      setStatus("Replication settings applied from reference reel.");
+    });
+
+    // --- Export ---
+    function pickExportMime() {
+      const types = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+      return types.find(t => MediaRecorder.isTypeSupported(t)) || "video/webm";
+    }
+
+    function getExportAudioTracks() {
+      if (!exportAudioCtx) {
+        exportAudioCtx = new AudioContext();
+        exportAudioDest = exportAudioCtx.createMediaStreamDestination();
+        const src = exportAudioCtx.createMediaElementSource(sourceVideo);
+        src.connect(exportAudioDest);
+        src.connect(exportAudioCtx.destination);
+      }
+      return exportAudioDest.stream.getAudioTracks().map(t => t.clone());
+    }
+
+    exportBtn.addEventListener("click", async () => {
+      const dur = clipDuration();
+      if (dur <= 0) { setStatus("Invalid trim range."); return; }
+      if (dur > MAX_REEL_SEC) { setStatus(`Reel must be ≤${MAX_REEL_SEC}s. Trim shorter.`); return; }
+
+      exportBtn.disabled = true;
+      setProgress(0);
+      setStatus("Exporting reel...");
+
+      const mimeType = pickExportMime();
+      const start = parseFloat(trimStart.value);
+      const end = parseFloat(trimEnd.value);
+
+      await seekVideo(sourceVideo, start);
+      drawFrame();
+
+      const stream = previewCanvas.captureStream(30);
+      try {
+        getExportAudioTracks().forEach(t => stream.addTrack(t));
+      } catch {
+        setStatus("Exporting video only (audio setup failed).");
+      }
+
+      const recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: 6000000,
+        audioBitsPerSecond: 128000
+      });
+
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+
+      recorder.onstop = () => {
+        exportedBlob = new Blob(chunks, { type: mimeType });
+        const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+        downloadLink.href = URL.createObjectURL(exportedBlob);
+        downloadLink.download = `reel-${Date.now()}.${ext}`;
+        downloadLink.style.display = "inline";
+        downloadLink.textContent = `Download reel.${ext}`;
+        exportBtn.disabled = false;
+        publishBtn.disabled = false;
+        setProgress(100);
+        setStatus(`Export done (${ext.toUpperCase()}, ${dur.toFixed(1)}s, 1080×1920). Upload to a public URL to publish.`);
+        stream.getTracks().forEach(t => { if (t.kind === "audio") t.stop(); });
+      };
+
+      sourceVideo.currentTime = start;
+      await seekVideo(sourceVideo, start);
+
+      let exporting = true;
+      const drawExport = () => {
+        if (!exporting) return;
+        drawFrame();
+        const pct = ((sourceVideo.currentTime - start) / dur) * 100;
+        setProgress(pct);
+        if (sourceVideo.currentTime >= end) {
+          exporting = false;
+          recorder.requestData();
+          recorder.stop();
+          sourceVideo.pause();
+          return;
+        }
+        requestAnimationFrame(drawExport);
+      };
+
+      recorder.start(500);
+      sourceVideo.play();
+      drawExport();
+    });
+
+    // --- Instagram publish ---
+    publishBtn.addEventListener("click", async () => {
+      const videoUrl = document.getElementById("videoPublicUrl").value.trim();
+      const caption = document.getElementById("igCaption").value.trim();
+
+      if (!videoUrl) {
+        setStatus("Need a public video URL to publish.");
+        return;
+      }
+
+      publishBtn.disabled = true;
+      setStatus("Publishing reel to Instagram...");
+
+      try {
+        if (igConnected) {
+          const res = await fetch(`${API_BASE}/api/instagram/publish`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ video_url: videoUrl, caption })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Publish failed.");
+          setStatus(`Published! Media ID: ${data.media_id}`);
+          return;
+        }
+
+        const userId = document.getElementById("igUserId").value.trim();
+        const token = document.getElementById("igToken").value.trim();
+        if (!userId || !token || token === "(managed by server)") {
+          throw new Error("Connect Instagram or enter manual User ID + token.");
+        }
+
+        const createParams = new URLSearchParams({
+          media_type: "REELS",
+          video_url: videoUrl,
+          caption,
+          access_token: token
+        });
+
+        const createRes = await fetch(`https://graph.facebook.com/v21.0/${userId}/media`, {
+          method: "POST",
+          body: createParams
+        });
+        const createData = await createRes.json();
+        if (!createRes.ok) throw new Error(createData.error?.message || "Failed to create media container");
+
+        const publishParams = new URLSearchParams({
+          creation_id: createData.id,
+          access_token: token
+        });
+
+        const pubRes = await fetch(`https://graph.facebook.com/v21.0/${userId}/media_publish`, {
+          method: "POST",
+          body: publishParams
+        });
+        const pubData = await pubRes.json();
+        if (!pubRes.ok) throw new Error(pubData.error?.message || "Failed to publish reel");
+
+        setStatus(`Published! Media ID: ${pubData.id}`);
+      } catch (err) {
+        setStatus(`Publish error: ${err.message}`);
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
